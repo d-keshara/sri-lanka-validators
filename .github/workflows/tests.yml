@@ -1,0 +1,28 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        java: ["17", "21"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+      - run: sh mvnw --batch-mode package
+        shell: bash
+      - name: Compile the try-it window
+        run: javac --release 17 -encoding UTF-8 -Xlint:all -Werror -d target/try-it src/main/java/com/dkezara/lkvalidators/*.java try-it/TryIt.java
+        shell: bash
