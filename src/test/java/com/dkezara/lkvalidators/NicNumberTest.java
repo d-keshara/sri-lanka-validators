@@ -49,6 +49,16 @@ class NicNumberTest {
         assertEquals(List.of(), nic.notes());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"199000100001V", "199000100001v", "199000100001X", "1990 001 0000 1 V"})
+    void acceptsALetterAfterANewNumberWithANote(String text) {
+        NicNumber nic = accepted(text);
+        assertEquals(NicNumber.Format.NEW, nic.format());
+        assertEquals("199000100001", nic.twelveDigits());
+        assertEquals(List.of(Note.LETTER_NOT_NEEDED), nic.notes());
+        assertEquals(accepted("199000100001"), nic);
+    }
+
     @Test
     void oldAndNewFormsOfOneNumberAreEqual() {
         assertEquals(accepted("900010001V"), accepted("199000100001"));
@@ -66,7 +76,10 @@ class NicNumberTest {
             "V900010001,NIC_LENGTH",
             "19900010000,NIC_LENGTH",
             "1990001000011,NIC_LENGTH",
-            "199000100001V,NIC_LENGTH",
+            "199000100001A,NIC_LETTER",
+            "2003000000000V,NIC_LENGTH",
+            "19900010000V,NIC_LENGTH",
+            "1990A0100001V,NIC_LENGTH",
             "HELLO,NIC_LENGTH",
             "90001/0001V,CHARACTER_NOT_ALLOWED",
             "189900100000,NIC_YEAR",
@@ -89,6 +102,16 @@ class NicNumberTest {
     @ValueSource(strings = {"001", "366", "501", "866"})
     void acceptsTheFirstAndLastDays(String day) {
         assertTrue(NicNumber.check("1990" + day + "00000", TODAY).isAccepted());
+    }
+
+    @Test
+    void acceptsEveryYearAndDayInTheNewFormat() {
+        for (int year = 1900; year < TODAY.getYear(); year++) {
+            for (int day = 1; day <= 366; day++) {
+                assertTrue(NicNumber.check(year + String.format("%03d", day) + "00000", TODAY).isAccepted());
+                assertTrue(NicNumber.check(year + String.format("%03d", day + 500) + "00000", TODAY).isAccepted());
+            }
+        }
     }
 
     @Test

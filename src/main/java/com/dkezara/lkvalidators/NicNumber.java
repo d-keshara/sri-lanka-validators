@@ -14,7 +14,7 @@ import java.util.Optional;
  *
  * <pre>
  * Old: 90 001 000 1 V      year, day, serial number, check digit, letter
- * New: 1990 001 0000 1     year, day, serial number, check digit
+ * New: 1990 001 0000 1     year, day, serial number, check digit, sometimes written with a letter
  * </pre>
  *
  * For women, 500 is added to the day. The number gives away a birth date and a gender, so treat it
@@ -38,10 +38,12 @@ public final class NicNumber {
 
     private final Format format;
     private final String digits;
+    private final boolean unneededLetter;
 
-    private NicNumber(Format format, String digits) {
+    private NicNumber(Format format, String digits, boolean unneededLetter) {
         this.format = format;
         this.digits = digits;
+        this.unneededLetter = unneededLetter;
     }
 
     /** Checks an old or new NIC number, with or without spaces and hyphens. Never throws, also not for null. */
@@ -65,18 +67,25 @@ public final class NicNumber {
             return CheckResult.refused(Problem.NIC_LETTER_MISSING);
         }
 
-        NicNumber nic;
-        if (number.length() == 12 && Text.allDigits(number)) {
-            nic = new NicNumber(Format.NEW, number);
-        } else if (number.length() == 10 && Text.allDigits(number.substring(0, 9))
-                && !Text.isDigit(number.charAt(9))) {
-            if (!number.endsWith("V") && !number.endsWith("X")) {
-                return CheckResult.refused(Problem.NIC_LETTER);
-            }
-            // The official change to 12 digits: 19 in front and a 0 before the last four digits.
-            nic = new NicNumber(Format.OLD, "19" + number.substring(0, 5) + "0" + number.substring(5, 9));
-        } else {
+
+        boolean hasLetter = !Text.isDigit(number.charAt(number.length() - 1));
+        String digits = hasLetter ? number.substring(0, number.length() - 1) : number;
+        boolean isNew = digits.length() == 12;
+        boolean isOld = digits.length() == 9 && hasLetter;
+        if (!Text.allDigits(digits) || !isNew && !isOld) {
             return CheckResult.refused(Problem.NIC_LENGTH);
+        }
+        if (hasLetter && !number.endsWith("V") && !number.endsWith("X")) {
+            return CheckResult.refused(Problem.NIC_LETTER);
+        }
+
+        NicNumber nic;
+        if (isNew) {
+            // Many people add the old letter to a new number, so it is accepted and gets a note.
+            nic = new NicNumber(Format.NEW, digits, hasLetter);
+        } else {
+            // The official change to 12 digits: 19 in front and a 0 before the last four digits.
+            nic = new NicNumber(Format.OLD, "19" + digits.substring(0, 5) + "0" + digits.substring(5), false);
         }
 
         if (nic.birthYear() < FIRST_YEAR || nic.birthYear() > today.getYear()) {
@@ -131,6 +140,9 @@ public final class NicNumber {
     /** Things to know about this number, such as a last digit that does not fit. */
     public List<Note> notes() {
         List<Note> notes = new ArrayList<>();
+        if (unneededLetter) {
+            notes.add(Note.LETTER_NOT_NEEDED);
+        }
         int expected = expectedCheckDigit();
         if (birthYear() > 1999 || expected == 10 || expected == 11) {
             notes.add(Note.CHECK_DIGIT_NOT_CHECKED);

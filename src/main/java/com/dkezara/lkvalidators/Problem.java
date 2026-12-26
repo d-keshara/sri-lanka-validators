@@ -21,9 +21,9 @@ public enum Problem {
     PHONE_UNKNOWN_CODE("The first digits are not a mobile code or an area code in the numbering plan."),
 
     // NIC numbers
-    NIC_LENGTH("A NIC number has 12 digits, or 9 digits and the letter V or X."),
+    NIC_LENGTH("A new NIC number has 12 digits. An old one has 9 digits and the letter V or X."),
     NIC_LETTER_MISSING("The letter is missing. An old NIC number ends with V or X."),
-    NIC_LETTER("An old NIC number can end only with V or X."),
+    NIC_LETTER("The only letters a NIC number can end with are V and X."),
     NIC_YEAR("The first four digits must be a birth year from 1900 to this year."),
     NIC_DAY("The three digits after the year are not a possible day. They must be 001 to 366, or 501 to 866."),
     NIC_FUTURE_DATE("The birth date in this number is in the future.");

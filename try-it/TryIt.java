@@ -135,6 +135,12 @@ public final class TryIt {
     }
 
     private void changeKind() {
+        showSamples();
+        input.setText("");
+        clearResult();
+    }
+
+    private void showSamples() {
         samples.removeAll();
         samples.add(new JLabel("Made-up samples: "));
         for (String sample : phone.isSelected() ? PHONE_SAMPLES : NIC_SAMPLES) {
@@ -147,8 +153,20 @@ public final class TryIt {
         }
         samples.revalidate();
         samples.repaint();
-        input.setText("");
-        clearResult();
+    }
+
+    /** Selects the other kind when the text clearly belongs to it, so a NIC is not refused as a phone number. */
+    private void selectKindFor(String text) {
+        String number = text.replaceAll("[ ()-]", "");
+        boolean isNic = number.matches("[0-9]{5,}[A-Za-z]") || number.matches("[12][0-9]{9,}");
+        boolean isPhone = number.matches("[+][0-9]+") || number.matches("0[0-9]{9,}") || number.matches("94[0-9]{9}");
+        if (isNic && phone.isSelected()) {
+            nic.setSelected(true);
+            showSamples();
+        } else if (isPhone && nic.isSelected()) {
+            phone.setSelected(true);
+            showSamples();
+        }
     }
 
     private void clearResult() {
@@ -156,6 +174,7 @@ public final class TryIt {
     }
 
     private void showResult() {
+        selectKindFor(input.getText());
         if (phone.isSelected()) {
             CheckResult<PhoneNumber> checked = PhoneNumber.check(input.getText());
             checked.problem().ifPresent(this::showProblem);
@@ -168,7 +187,8 @@ public final class TryIt {
     }
 
     private void showProblem(Problem problem) {
-        show(heading("#A3271F", "The format is not right") + "<p>" + problem.message() + "</p>");
+        String kind = phone.isSelected() ? "phone number" : "NIC number";
+        show(heading("#A3271F", "Not a correct " + kind) + "<p>" + problem.message() + "</p>");
     }
 
     private void showAccepted(String details, List<Note> notes) {

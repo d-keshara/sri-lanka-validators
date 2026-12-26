@@ -32,7 +32,7 @@ You need a [Java JDK](https://adoptium.net/), version 17 or newer.
 
 1. On GitHub, choose **Code > Download ZIP** and extract it.
 2. Double-click `Try It.bat`.
-3. Choose a made-up sample, or type a number and press Enter.
+3. Choose a made-up sample, or type a number and press Enter. The window sees whether it is a phone or NIC number.
 
 For a NIC number, the window shows the birthday, the gender and how each part of the number is read.
 
@@ -63,7 +63,7 @@ You can also use the JAR file from the `target` folder.
 | Number | Accepted | Refused, with a reason |
 |---|---|---|
 | Phone | `0...`, `+94...`, `94...` and `0094...`, with spaces, hyphens or brackets | Wrong length, unknown area code, another country, short codes, special codes such as 0800 |
-| NIC | Both formats, with spaces or hyphens | Wrong length or letter, impossible day, year before 1900 or in the future |
+| NIC | Both formats, with spaces or hyphens. A new number can be written with or without V or X. | Wrong length or letter, impossible day, year before 1900 or in the future |
 | Both | | Empty or very long text, hidden characters, digits from other scripts |
 
 ## Privacy
@@ -96,7 +96,7 @@ For phone numbers from many countries, use Google's [libphonenumber](https://git
 .\mvnw.cmd test
 ```
 
-The 157 tests cover every area code, leap years, impossible days, damaged and hostile text, 200,000 random inputs and the promise not to leak numbers. They run on Windows and Linux with Java 17 and 21.
+The 166 tests cover every area code, every birth year and day, leap years, impossible days, damaged and hostile text, 200,000 random inputs and the promise not to leak numbers. They run on Windows and Linux with Java 17 and 21.
 
 ## Author and licence
 

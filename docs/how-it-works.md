@@ -41,7 +41,7 @@ The library never names an operator. In August 2026 the government [told Parliam
 
 | Rule | Source | Certain? |
 |---|---|---|
-| New numbers have 12 digits | DRP website | Yes |
+| New numbers have 12 digits and no letter | DRP website | Yes. Many people still add V or X, so we accept it with a note. |
 | Old to new: put 19 in front, add a 0 before the last four digits, remove the letter | DRP website | Yes |
 | Old numbers are year, day, serial number, check digit and a letter | LIFe discussion paper | Yes |
 | 500 is added to the day for women | LIFe discussion paper | Yes |

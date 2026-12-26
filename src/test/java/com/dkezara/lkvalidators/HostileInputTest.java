@@ -72,6 +72,7 @@ class HostileInputTest {
             }
             CheckResult<PhoneNumber> phone = PhoneNumber.check(text.toString());
             CheckResult<NicNumber> nic = NicNumber.check(text.toString());
+            assertFalse(phone.isAccepted() && nic.isAccepted());
             assertTrue(phone.isAccepted() ? phone.problem().isEmpty() : phone.value().isEmpty());
             phone.value().ifPresent(number -> assertNotNull(number.notes()));
             nic.value().ifPresent(number -> assertNotNull(number.notes()));

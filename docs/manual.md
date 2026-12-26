@@ -62,7 +62,7 @@ On Linux or macOS, use `sh mvnw install`. This runs the tests and puts the libra
 
 ## 4. Quick start
 
-**In the window:** double-click `Try It.bat`. Choose **Phone number** or **NIC number**, then choose a sample or type a number and press Enter. A second black window stays open behind it. Closing either one ends the tool.
+**In the window:** double-click `Try It.bat`. Choose a sample, or type a number and press Enter. The window selects **Phone number** or **NIC number** for you when the text is clear. If it is not, choose the kind yourself. A second black window stays open behind it. Closing either one ends the tool.
 
 For a NIC number, the window shows:
 
@@ -102,7 +102,7 @@ It prints `+94710000000`.
 | Result | Meaning |
 |---|---|
 | **The format is right** (`isAccepted()` is true) | The number follows the rules. It may still not exist or may belong to someone else. |
-| **The format is not right** (`isAccepted()` is false) | One rule was not met. Only the first problem is given. |
+| **Not a correct phone number** or **NIC number** (`isAccepted()` is false) | One rule was not met. Only the first problem is given. |
 | **Note** (`notes()`) | The number is accepted, but there is something to know, such as a check that was not made. |
 | **Not checked yet** (window only) | You changed the text. Press Enter to check it. |
 
@@ -179,7 +179,7 @@ if (nic.notes().contains(Note.CHECK_DIGIT_DIFFERS)) {
 | `PHONE_TOO_SHORT`, `PHONE_TOO_MANY_DIGITS` | The wrong number of digits |
 | `PHONE_SPECIAL_CODE` | 012, 017, 019, 060, 080 and 082 to 089 |
 | `PHONE_UNKNOWN_CODE` | Not a mobile code or an area code in the plan |
-| `NIC_LENGTH` | Not 12 digits, and not 9 digits and a letter |
+| `NIC_LENGTH` | Not 12 digits with or without a letter, and not 9 digits and a letter |
 | `NIC_LETTER_MISSING` | 9 digits only |
 | `NIC_LETTER` | A letter other than V or X |
 | `NIC_YEAR` | A birth year before 1900 or after this year |
@@ -191,6 +191,7 @@ if (nic.notes().contains(Note.CHECK_DIGIT_DIFFERS)) {
 | Note | When |
 |---|---|
 | `MOBILE_CODE_NOT_CONFIRMED` | 073 and 079. We found no sign of their use. |
+| `LETTER_NOT_NEEDED` | A new number was written with V or X. It is accepted, and `twelveDigits()` leaves the letter out. |
 | `CHECK_DIGIT_DIFFERS` | The last digit does not fit the published formula |
 | `CHECK_DIGIT_NOT_CHECKED` | Birth years from 2000, and numbers for which the formula gives no single digit |
 | `BIRTH_DATE_UNCERTAIN` | Most days after February in a normal year. The date may be one day later. |
@@ -209,6 +210,7 @@ if (nic.notes().contains(Note.CHECK_DIGIT_DIFFERS)) {
 | `mvnw.cmd` cannot find Java | Set `JAVA_HOME` to the folder of your JDK. |
 | The first build is slow or fails | It needs the internet to download Maven, its plugins and JUnit. |
 | A pasted number has a character you cannot see | Phones and contact lists can add hidden characters. Type the number instead. |
+| A NIC number is refused as a phone number | Choose **NIC number** and check it again. |
 | A real number is refused | Read the reason. The plan may have changed since 2009. Please report the code, but not the number. |
 
 ## 9. Privacy and limits
